@@ -1,11 +1,13 @@
-const puppeteer = require('puppeteer');
-const path      = require('path');
-const fs        = require('fs');
+// Puppeteer v22+ is ESM-only — use dynamic import() throughout.
+// On Vercel/Lambda we launch puppeteer-core with @sparticuz/chromium.
+// Locally we use the full puppeteer package (Chromium bundled).
 
-// The self-contained SVG poster HTML (all fonts/assets embedded)
-const TEMPLATE  = path.join(__dirname, '..', 'public', 'poster-template.html');
+const path = require('path');
+const fs   = require('fs');
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+const TEMPLATE = path.join(__dirname, '..', 'public', 'poster-template.html');
+
+// ── helpers ───────────────────────────────────────────────────────────────────
 function toDataUri(filePath) {
   const ext  = path.extname(filePath).slice(1).toLowerCase();
   const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
@@ -13,20 +15,37 @@ function toDataUri(filePath) {
 }
 
 let _browser = null;
+
 async function getBrowser() {
-  if (!_browser || !_browser.connected) {
+  if (_browser && _browser.connected) return _browser;
+
+  const isServerless = !!(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+  if (isServerless) {
+    // Vercel / Lambda: use puppeteer-core + @sparticuz/chromium
+    const { default: chromium }  = await import('@sparticuz/chromium');
+    const { default: puppeteer } = await import('puppeteer-core');
+    _browser = await puppeteer.launch({
+      args:            chromium.args,
+      defaultViewport: chromium.defaultViewport,
+      executablePath:  await chromium.executablePath(),
+      headless:        chromium.headless,
+    });
+  } else {
+    // Local development: full puppeteer (Chromium bundled)
+    const { default: puppeteer } = await import('puppeteer');
     _browser = await puppeteer.launch({
       headless: true,
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
     });
   }
+
   return _browser;
 }
 
-// ── Main export ───────────────────────────────────────────────────────────────
+// ── main export ───────────────────────────────────────────────────────────────
 async function generatePoster({ customerName, customerPhotoPath, volunteerName, volunteerMobile, adminMobile }) {
 
-  // Convert customer photo to data URI (Puppeteer can't access local file:// paths for images)
   const photoUri = (customerPhotoPath && fs.existsSync(customerPhotoPath))
     ? toDataUri(customerPhotoPath)
     : '';
@@ -35,14 +54,12 @@ async function generatePoster({ customerName, customerPhotoPath, volunteerName, 
   const page    = await browser.newPage();
   await page.setViewport({ width: 1199, height: 1312 });
 
-  // Load the template (file:// — all assets are embedded as base64)
   await page.goto(`file://${TEMPLATE}`, { waitUntil: 'networkidle0', timeout: 30000 });
 
-  // Inject customer data and wait for fonts + photo to render
   await page.evaluate(async (d) => {
     await window.poster.update(d);
     await document.fonts.ready;
-    await new Promise(r => setTimeout(r, 600));  // let SVG/fonts settle
+    await new Promise(r => setTimeout(r, 600));
   }, {
     name:          customerName    || '',
     photo:         photoUri,
@@ -52,7 +69,6 @@ async function generatePoster({ customerName, customerPhotoPath, volunteerName, 
     contact2Phone: adminMobile    || '',
   });
 
-  // Export poster as PNG via the built-in toBlob(2) → 2398×2624 PNG
   const base64 = await page.evaluate(async () => {
     const blob = await window.poster.toBlob(2);
     return new Promise((resolve, reject) => {
@@ -64,7 +80,9 @@ async function generatePoster({ customerName, customerPhotoPath, volunteerName, 
   });
 
   await page.close();
-  return Buffer.from(base64, 'base64');
+
+  const raw = Buffer.from(base64, 'base64');
+  return Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
 }
 
 process.on('exit',    () => _browser?.close());
