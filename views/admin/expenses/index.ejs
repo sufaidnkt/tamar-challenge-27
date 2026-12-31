@@ -1,0 +1,99 @@
+<% locals.activePage = 'expenses'; %>
+<div class="page-header">
+  <h1 class="page-title">Expense Management</h1>
+</div>
+
+<div class="kpi-grid" style="margin-bottom:1.5rem;">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Expenses</div>
+    <div class="kpi-value" style="color:var(--danger);"><%- formatINR(totalExpenses) %></div>
+    <div class="kpi-icon">🧾</div>
+  </div>
+</div>
+
+<div class="page-two-col" style="display:grid;grid-template-columns:1fr 1.5fr;gap:1.5rem;">
+  <!-- Add Expense -->
+  <div class="card">
+    <div class="card-header">➕ Add Expense</div>
+    <div class="card-body">
+      <form action="/admin/expenses?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="form-group">
+          <label class="form-label">Title <span class="required">*</span></label>
+          <input type="text" name="title" class="form-control" placeholder="e.g. Transport cost" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <input type="text" name="category" class="form-control" placeholder="e.g. Logistics, Marketing…">
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label class="form-label">Amount (₹) <span class="required">*</span></label>
+            <input type="number" name="amount" class="form-control" min="0.01" step="0.01" placeholder="0.00" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date <span class="required">*</span></label>
+            <input type="date" name="date" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Payee / Vendor</label>
+          <input type="text" name="payee" class="form-control" placeholder="Who was paid?">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Receipt (image, max 5MB)</label>
+          <input type="file" name="receipt" class="form-control" accept="image/*">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Add Expense</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Expense list -->
+  <div class="card">
+    <div class="card-header">Expense History</div>
+    <div class="table-wrapper">
+      <% if (!expenses.length) { %>
+        <div class="empty-state"><div class="empty-icon">🧾</div><p>No expenses yet.</p></div>
+      <% } else { %>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Title</th>
+            <th>Amount</th>
+            <th class="hide-mobile">Payee</th>
+            <th class="hide-mobile">Receipt</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% expenses.forEach(e => { %>
+          <tr>
+            <td><%- formatDate(e.date) %></td>
+            <td><strong><%= e.title %></strong><% if (e.category) { %><br><small style="color:var(--text-muted);"><%= e.category %></small><% } %></td>
+            <td style="color:var(--danger);font-weight:600;"><%- formatINR(e.amount) %></td>
+            <td class="hide-mobile"><%= e.payee || '—' %></td>
+            <td class="hide-mobile">
+              <% if (e.receipt) { %>
+                <a href="<%= e.receipt %>" target="_blank" class="btn btn-info btn-sm">View</a>
+              <% } else { %> — <% } %>
+            </td>
+            <td>
+              <form action="/admin/expenses/<%= e._id %>?_method=DELETE" method="POST" style="margin:0;" data-confirm="Delete this expense?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <% } %>
+    </div>
+  </div>
+</div>

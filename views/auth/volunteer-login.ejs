@@ -1,0 +1,27 @@
+<div class="auth-page">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="logo-icon">🌴</div>
+      <h1>KMCC Tamar Challenge</h1>
+      <p>Volunteer Portal — 2027</p>
+    </div>
+    <%- include('../partials/alerts') %>
+    <div class="auth-title">Volunteer Sign In</div>
+    <form action="/auth/volunteer/login" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="form-group">
+        <label class="form-label">Mobile Number</label>
+        <input type="tel" name="mobileNumber" class="form-control" placeholder="Your registered mobile" required autofocus inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label class="form-label">6-Digit Volunteer Code</label>
+        <input type="text" name="volunteerCode" class="form-control" placeholder="123456" maxlength="6" minlength="6" pattern="[0-9]{6}" inputmode="numeric" required>
+        <div class="form-hint">Enter the 6-digit code provided by the admin.</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.5rem;">Sign In</button>
+    </form>
+    <div class="auth-links">
+      <a href="/auth/admin/login">Admin? Login here →</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= config.campaignTitle %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/public.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>">
+</head>
+<body>
+<div class="public-root">
+
+<!-- TOP NAV -->
+<nav class="pub-nav">
+  <div class="pub-nav-brand">
+    <span>🌴</span>
+    <span>KMCC Tamar 2027</span>
+  </div>
+  <div class="pub-nav-actions">
+    <a href="/auth/volunteer/login" class="pub-nav-btn">👤 Volunteer</a>
+    <button class="pub-nav-btn primary" id="openOrderModal">🛒 Order</button>
+  </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="pub-hero">
+  <div class="pub-hero-bg"></div>
+
+  <!-- Stars -->
+  <div class="stars" aria-hidden="true">
+    <% const starData = [
+      {t:'2%',l:'10%',s:'2px',d:'2.1s',dl:'0s'},{t:'8%',l:'25%',s:'1.5px',d:'3.2s',dl:'0.5s'},
+      {t:'5%',l:'40%',s:'2px',d:'2.8s',dl:'1s'},{t:'12%',l:'55%',s:'1px',d:'3.5s',dl:'0.3s'},
+      {t:'3%',l:'70%',s:'2.5px',d:'2.3s',dl:'1.5s'},{t:'9%',l:'85%',s:'1.5px',d:'4s',dl:'0.8s'},
+      {t:'15%',l:'15%',s:'1px',d:'3s',dl:'2s'},{t:'18%',l:'60%',s:'2px',d:'2.5s',dl:'0.2s'},
+      {t:'20%',l:'90%',s:'1.5px',d:'3.8s',dl:'1.2s'},{t:'6%',l:'95%',s:'1px',d:'2.7s',dl:'0.7s'},
+      {t:'25%',l:'5%',s:'2px',d:'3.1s',dl:'1.8s'},{t:'22%',l:'45%',s:'1px',d:'4.2s',dl:'0.4s'},
+      {t:'14%',l:'78%',s:'2.5px',d:'2.9s',dl:'2.2s'},{t:'28%',l:'33%',s:'1.5px',d:'3.3s',dl:'0.9s'},
+      {t:'30%',l:'72%',s:'1px',d:'2.6s',dl:'1.6s'}
+    ] %>
+    <% starData.forEach(s => { %>
+      <div class="star" style="top:<%=s.t%>;left:<%=s.l%>;width:<%=s.s%>;height:<%=s.s%>;--d:<%=s.d%>;--delay:<%=s.dl%>"></div>
+    <% }) %>
+  </div>
+
+  <!-- Crescent Moon -->
+  <div class="moon-wrap" aria-hidden="true">
+    <svg class="moon" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <mask id="moonMask">
+          <rect width="90" height="90" fill="white"/>
+          <circle cx="62" cy="30" r="32" fill="black"/>
+        </mask>
+      </defs>
+      <circle cx="45" cy="45" r="38" fill="#fbbf24" mask="url(#moonMask)"/>
+    </svg>
+  </div>
+
+  <!-- Palm silhouettes -->
+  <div class="palms-wrap" aria-hidden="true">
+    <svg class="palm-left" width="140" height="260" viewBox="0 0 140 260" xmlns="http://www.w3.org/2000/svg" fill="#4ade80">
+      <rect x="62" y="120" width="16" height="140" rx="8"/>
+      <ellipse cx="70" cy="100" rx="55" ry="22" transform="rotate(-20 70 100)"/>
+      <ellipse cx="70" cy="85" rx="48" ry="20" transform="rotate(15 70 85)"/>
+      <ellipse cx="70" cy="70" rx="42" ry="18" transform="rotate(-30 70 70)"/>
+      <ellipse cx="70" cy="58" rx="35" ry="16" transform="rotate(10 70 58)"/>
+      <ellipse cx="70" cy="48" rx="28" ry="14" transform="rotate(-15 70 48)"/>
+      <ellipse cx="70" cy="38" rx="20" ry="10" transform="rotate(5 70 38)"/>
+    </svg>
+    <svg class="palm-right" width="140" height="260" viewBox="0 0 140 260" xmlns="http://www.w3.org/2000/svg" fill="#4ade80">
+      <rect x="62" y="120" width="16" height="140" rx="8"/>
+      <ellipse cx="70" cy="100" rx="55" ry="22" transform="rotate(-20 70 100)"/>
+      <ellipse cx="70" cy="85" rx="48" ry="20" transform="rotate(15 70 85)"/>
+      <ellipse cx="70" cy="70" rx="42" ry="18" transform="rotate(-30 70 70)"/>
+      <ellipse cx="70" cy="58" rx="35" ry="16" transform="rotate(10 70 58)"/>
+      <ellipse cx="70" cy="48" rx="28" ry="14" transform="rotate(-15 70 48)"/>
+      <ellipse cx="70" cy="38" rx="20" ry="10" transform="rotate(5 70 38)"/>
+    </svg>
+  </div>
+
+  <!-- Hero Content -->
+  <div class="pub-hero-content">
+    <div class="hero-badge">🌙 Ramzan 2027 · Community Campaign</div>
+    <h1 class="hero-title">
+      <span class="line1">Nellikuth</span>
+      <span class="line2"> KMCC</span>
+      <span class="line3">🌴 Tamar Challenge 2027 🌴</span>
+    </h1>
+    <p class="hero-sub">
+      Celebrate Ramzan by gifting premium date boxes to your loved ones.<br>
+      Supporting our community, one box at a time.
+    </p>
+    <div class="hero-price-pill">
+      📦 Date Box Price &nbsp;·&nbsp; <strong><%- formatINR(appConfig.boxPrice) %></strong> &nbsp;per box
+    </div>
+    <div class="hero-cta-group">
+      <button class="hero-cta-primary" id="heroOrderBtn">🛒 Order Now</button>
+      <a href="tel:<%= appConfig.adminMobileNumber %>" class="hero-cta-secondary">📞 Call Admin</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>SCROLL</span>
+    <svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor"><path d="M6 0v12M1 8l5 5 5-5"/></svg>
+  </div>
+</section>
+
+<!-- CAMPAIGN INFO STRIP -->
+<div class="info-strip">
+  <div class="info-strip-item"><span class="info-strip-icon">📅</span> Campaign: <strong>Ramzan 2027</strong></div>
+  <div class="info-strip-item"><span class="info-strip-icon">📦</span> Box Price: <strong><%- formatINR(appConfig.boxPrice) %></strong></div>
+  <div class="info-strip-item"><span class="info-strip-icon">🤝</span> <strong><%= kpis.totalVolunteers %></strong> Active Volunteers</div>
+  <div class="info-strip-item"><span class="info-strip-icon">📞</span> Admin: <strong><a href="tel:<%= appConfig.adminMobileNumber %>" style="color:#4ade80;text-decoration:none"><%= appConfig.adminMobileNumber %></a></strong></div>
+</div>
+
+<!-- ALERTS -->
+<% if (flash.success && flash.success.length) { %>
+<div class="pub-alerts">
+  <% flash.success.forEach(msg => { %>
+  <div class="pub-alert pub-alert-success">✓ <%= msg %></div>
+  <% }) %>
+</div>
+<% } %>
+<% if (flash.error && flash.error.length) { %>
+<div class="pub-alerts">
+  <% flash.error.forEach(msg => { %>
+  <div class="pub-alert pub-alert-error">⚠ <%= msg %></div>
+  <% }) %>
+</div>
+<% } %>
+
+<!-- CAMPAIGN STATS -->
+<section class="pub-section">
+  <div class="section-label">📊 Live Progress</div>
+  <h2 class="section-title">Campaign at a Glance</h2>
+  <p class="section-sub">Updated in real time as orders come in</p>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-icon">📦</span>
+      <div class="stat-number"><%= kpis.totalOrders %></div>
+      <div class="stat-label">Total Orders</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">🫙</span>
+      <div class="stat-number"><%= kpis.totalBoxes %></div>
+      <div class="stat-label">Boxes Ordered</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">🤝</span>
+      <div class="stat-number"><%= kpis.totalVolunteers %></div>
+      <div class="stat-label">Volunteers</div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- HOW IT WORKS -->
+<section class="pub-section">
+  <div class="section-label">🧭 Simple Steps</div>
+  <h2 class="section-title">How to Order Date Boxes</h2>
+  <p class="section-sub">Get your Ramzan date boxes in three easy steps</p>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num"><span class="step-icon-wrap">📱</span></div>
+      <div class="step-title">Contact a Volunteer</div>
+      <div class="step-desc">Reach out to a campaign volunteer near you or call the admin directly at <%= appConfig.adminMobileNumber %>.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num"><span class="step-icon-wrap">📝</span></div>
+      <div class="step-title">Place Your Order</div>
+      <div class="step-desc">Tell the volunteer how many boxes you need. Each box is priced at <%- formatINR(appConfig.boxPrice) %>.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num"><span class="step-icon-wrap">🌴</span></div>
+      <div class="step-title">Receive Date Boxes</div>
+      <div class="step-desc">Your premium Tamar (date) boxes will be delivered to you during Ramzan season.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- VOLUNTEER LEADERBOARD -->
+<% if (contributions.length > 0) { %>
+<section class="pub-section">
+  <div class="section-label">🏆 Our Team</div>
+  <h2 class="section-title">Volunteer Contributions</h2>
+  <p class="section-sub">The dedicated people driving this campaign</p>
+  <div class="leaderboard">
+    <% contributions.forEach((v, i) => {
+      const medals = ['🥇','🥈','🥉'];
+      const rankClass = i < 3 ? `rank-${i+1}` : '';
+      const medal = medals[i] || '';
+    %>
+    <div class="vol-card <%= rankClass %>">
+      <% if (medal) { %><div class="vol-rank-badge"><%= medal %></div><% } %>
+      <div class="vol-avatar">🌴</div>
+      <div class="vol-name"><%= v.name %></div>
+      <div class="vol-stats">
+        <span class="vol-stat-pill">📦 <%= v.orderCount %> orders</span>
+        <span class="vol-stat-pill">🫙 <%= v.boxCount %> boxes</span>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+</section>
+<hr class="section-divider">
+<% } %>
+
+<!-- SPONSORS -->
+<% if (sponsors.length > 0) { %>
+<section class="pub-section">
+  <div class="section-label">🤲 Our Supporters</div>
+  <h2 class="section-title">Sponsors & Partners</h2>
+  <p class="section-sub">Thank you to those who make this campaign possible</p>
+  <div class="sponsors-grid">
+    <% sponsors.forEach(s => {
+      const imgW = Math.round(60 + (s.weight / 100) * 90);
+      const imgH = Math.round(40 + (s.weight / 100) * 40);
+    %>
+    <div class="sponsor-card">
+      <% if (s.logo) { %>
+        <img src="<%= s.logo %>" alt="<%= s.name %>" style="width:<%=imgW%>px;height:<%=imgH%>px;">
+      <% } else { %>
+        <div style="font-size:2.5rem;">🏢</div>
+      <% } %>
+      <div class="sponsor-name"><%= s.name %></div>
+    </div>
+    <% }) %>
+  </div>
+</section>
+<hr class="section-divider">
+<% } %>
+
+<!-- BOTTOM CTA -->
+<section class="cta-section">
+  <div class="section-label">🌙 Order Today</div>
+  <h2 class="cta-title">Ready to Order Date Boxes?</h2>
+  <p class="cta-sub">Support the campaign and gift premium Tamar to your family and friends this Ramzan.</p>
+  <a href="tel:<%= appConfig.adminMobileNumber %>" class="cta-contact">
+    <span>📞</span> <%= appConfig.adminMobileNumber %>
+  </a>
+  <br>
+  <button class="hero-cta-primary" id="ctaOrderBtn" style="margin-top:0.5rem;">🛒 Fill Order Form</button>
+</section>
+
+<!-- FOOTER -->
+<footer class="pub-footer">
+  <span class="pub-footer-logo">🌴</span>
+  <p style="font-weight:700;color:#4ade80;margin:0 0 0.25rem;"><%= config.campaignTitle %></p>
+  <p style="margin:0 0 0.5rem;font-size:0.7rem;color:#1e293b;">© 2027 KMCC Nellikuth. All rights reserved.</p>
+  <p style="margin:0;font-size:0.7rem;color:#334155;">
+    Developed &amp; maintained by <a href="https://sufaidpp.netlify.app/" target="_blank" rel="noopener noreferrer">Sufaid PP</a>
+    &nbsp;·&nbsp; <a href="tel:+919946481640">+91 9946481640</a>
+  </p>
+</footer>
+
+<!-- STICKY MOBILE CTA -->
+<div class="sticky-cta" id="stickyCta">
+  <button id="stickyOrderBtn">🛒 Order Date Boxes &nbsp;·&nbsp; <%- formatINR(appConfig.boxPrice) %>/box</button>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="pub-modal-overlay" id="orderModalOverlay">
+  <div class="pub-modal">
+    <div class="modal-drag-handle"></div>
+    <button class="modal-close" id="closeOrderModal" aria-label="Close">✕</button>
+    <div class="pub-modal-title">🛒 Order Date Boxes</div>
+
+    <div class="pub-contact-box">
+      <p>📞 Contact admin directly for assistance:</p>
+      <a href="tel:<%= appConfig.adminMobileNumber %>">
+        <span>📱</span> <%= appConfig.adminMobileNumber %>
+      </a>
+    </div>
+
+    <div class="modal-or">OR SUBMIT REQUEST BELOW</div>
+
+    <!-- Inline error banner (shown by JS) -->
+    <div id="modalErrorBanner" style="display:none;align-items:flex-start;gap:0.5rem;background:rgba(248,81,73,0.1);border:1px solid rgba(248,81,73,0.35);border-radius:10px;padding:0.75rem 1rem;margin-bottom:1rem;font-size:0.83rem;color:#fca5a5;"></div>
+
+    <!-- Inline success banner (shown by JS) -->
+    <div id="modalSuccessBanner" style="display:none;align-items:flex-start;gap:0.5rem;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);border-radius:10px;padding:1rem;margin-bottom:1rem;font-size:0.88rem;color:#86efac;text-align:center;justify-content:center;font-weight:600;"></div>
+
+    <form id="orderForm" action="/public/order-request?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <div class="form-group">
+        <label class="form-label">Your Name <span class="req">*</span></label>
+        <input type="text" name="customerName" class="form-control" placeholder="Full name" required>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">No. of Boxes <span class="req">*</span></label>
+          <input type="number" name="boxCount" id="boxCount" class="form-control" min="1" value="1" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total</label>
+          <div class="total-display" id="totalPriceDisplay" data-price="<%= appConfig.boxPrice %>">
+            <%- formatINR(appConfig.boxPrice) %>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Your Mobile Number</label>
+        <input type="tel" name="customerMobile" class="form-control" placeholder="Optional — for delivery contact" inputmode="numeric">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Volunteer Code <span class="req">*</span></label>
+        <input type="text" id="volunteerCodeInput" name="volunteerCode" class="form-control" placeholder="6-digit code" maxlength="6" minlength="6" pattern="[0-9]{6}" inputmode="numeric" required>
+        <div class="form-hint" id="codeHint">Ask your volunteer for their code.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Your Photo <span style="color:#334155;">(optional)</span></label>
+        <input type="file" name="customerPhoto" id="customerPhoto" class="form-control" accept="image/*">
+        <div class="photo-preview" style="display:none;margin-top:0.5rem;"><img id="photoPreviewImg" src="" alt="" style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid rgba(74,222,128,0.3);"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="2" placeholder="Delivery instructions, special requests…"><%= (query && query.notes) ? query.notes : '' %></textarea>
+      </div>
+
+      <button type="submit" id="orderSubmitBtn" class="submit-btn">Place Order 🌴</button>
+    </form>
+  </div>
+</div>
+
+</div><!-- .public-root -->
+
+<script>
+// ——— Modal open / close ———
+const modalOverlay = document.getElementById('orderModalOverlay');
+const openModal = () => { modalOverlay.classList.add('open'); document.body.style.overflow = 'hidden'; };
+const closeModal = () => { modalOverlay.classList.remove('open'); document.body.style.overflow = ''; clearModalState(); };
+
+['openOrderModal','heroOrderBtn','ctaOrderBtn','stickyOrderBtn'].forEach(id => {
+  document.getElementById(id)?.addEventListener('click', openModal);
+});
+document.getElementById('closeOrderModal')?.addEventListener('click', closeModal);
+modalOverlay?.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+if (window.location.hash === '#order-modal') openModal();
+
+// ——— Box count → total calculator ———
+const boxInput = document.getElementById('boxCount');
+const totalDisplay = document.getElementById('totalPriceDisplay');
+if (boxInput && totalDisplay) {
+  const price = Number(totalDisplay.dataset.price || 1200);
+  const fmt = n => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+  boxInput.addEventListener('input', () => { totalDisplay.textContent = fmt((parseInt(boxInput.value) || 0) * price); });
+}
+
+// ——— Photo preview ———
+const photoInput = document.getElementById('customerPhoto');
+const previewImg = document.getElementById('photoPreviewImg');
+if (photoInput && previewImg) {
+  photoInput.addEventListener('change', () => {
+    const f = photoInput.files[0];
+    if (f) { previewImg.src = URL.createObjectURL(f); previewImg.closest('.photo-preview').style.display = ''; }
+  });
+}
+
+// ——— Inline error / success helpers ———
+const orderForm    = document.getElementById('orderForm');
+const modalError   = document.getElementById('modalErrorBanner');
+const modalSuccess = document.getElementById('modalSuccessBanner');
+const submitBtn    = document.getElementById('orderSubmitBtn');
+const codeInput    = document.getElementById('volunteerCodeInput');
+const codeHint     = document.getElementById('codeHint');
+
+function showModalError(msg, highlightCode = false) {
+  modalError.textContent = '⚠ ' + msg;
+  modalError.style.display = 'flex';
+  modalSuccess.style.display = 'none';
+  if (highlightCode && codeInput) {
+    codeInput.style.borderColor = 'rgba(248,81,73,0.6)';
+    codeInput.style.background  = 'rgba(248,81,73,0.05)';
+    codeHint.textContent = '⚠ Double-check the code with your volunteer.';
+    codeHint.style.color = '#f87171';
+  }
+}
+
+function showModalSuccess(msg) {
+  modalSuccess.textContent = '✓ ' + msg;
+  modalSuccess.style.display = 'flex';
+  modalError.style.display   = 'none';
+  orderForm.style.display    = 'none';
+}
+
+function clearModalState() {
+  modalError.style.display   = 'none';
+  modalSuccess.style.display = 'none';
+  orderForm.style.display    = '';
+  orderForm.reset();
+  if (codeInput) { codeInput.style.borderColor = ''; codeInput.style.background = ''; }
+  if (codeHint)  { codeHint.textContent = 'Ask your volunteer for their code.'; codeHint.style.color = ''; }
+  if (totalDisplay) { totalDisplay.textContent = '₹' + Number(totalDisplay.dataset.price || 1200).toLocaleString('en-IN', {minimumFractionDigits:2}); }
+  if (previewImg)   { previewImg.closest('.photo-preview').style.display = 'none'; }
+}
+
+// ——— AJAX form submission ———
+orderForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Submitting…';
+  modalError.style.display = 'none';
+
+  try {
+    const formData = new FormData(orderForm);
+    const res = await fetch(orderForm.action, { method: 'POST', body: formData });
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+      showModalError(data.error || 'Something went wrong. Please try again.', data.field === 'volunteerCode');
+    } else {
+      showModalSuccess(data.message);
+    }
+  } catch (err) {
+    showModalError('Network error. Please check your connection and try again.');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Place Order 🌴';
+  }
+});
+
+// ——— Auto-dismiss page-level alerts ———
+document.querySelectorAll('.pub-alert').forEach(el => {
+  setTimeout(() => { el.style.transition='opacity 0.5s'; el.style.opacity='0'; setTimeout(()=>el.remove(),500); }, 5000);
+});
+
+// ——— Hide sticky CTA near footer ———
+const stickyCta = document.getElementById('stickyCta');
+const footer = document.querySelector('.pub-footer');
+if (stickyCta && footer) {
+  window.addEventListener('scroll', () => {
+    stickyCta.style.display = footer.getBoundingClientRect().top < window.innerHeight ? 'none' : '';
+  }, { passive: true });
+}
+</script>
+</body>
+</html>

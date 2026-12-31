@@ -1,0 +1,31 @@
+<% locals.activePage = 'config'; %>
+<div class="page-header">
+  <h1 class="page-title">Configuration</h1>
+</div>
+
+<div class="card" style="max-width:520px;">
+  <div class="card-header">⚙️ Campaign Settings</div>
+  <div class="card-body">
+    <div class="warning-box" style="margin-bottom:1.2rem;">
+      ⚠️ Changing the box price will <strong>immediately recalculate totals for all existing orders</strong>.
+    </div>
+    <form action="/admin/config?_method=PUT" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="form-group">
+        <label class="form-label">Campaign Title</label>
+        <input type="text" name="campaignTitle" class="form-control" value="<%= config.campaignTitle %>">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Box Price (₹) <span class="required">*</span></label>
+        <input type="number" name="boxPrice" class="form-control" value="<%= config.boxPrice %>" min="1" step="0.01" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Admin Contact Number (shown on public page) <span class="required">*</span></label>
+        <input type="tel" name="adminMobileNumber" class="form-control" value="<%= config.adminMobileNumber %>" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" data-confirm="Changing the price will recalculate all order totals. Continue?">
+        Save Configuration
+      </button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,70 @@
+<% locals.activePage = 'dashboard'; %>
+<div class="page-header">
+  <h1 class="page-title">Campaign Dashboard</h1>
+  <a href="/admin/reports/pdf" target="_blank" class="btn btn-outline btn-sm">📄 Export All Orders PDF</a>
+</div>
+
+<!-- Orders KPIs -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Orders</div>
+    <div class="kpi-value"><%= kpis.totalOrders %></div>
+    <div class="kpi-sub">All sources</div>
+    <div class="kpi-icon">📦</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Boxes</div>
+    <div class="kpi-value"><%= kpis.totalBoxes %></div>
+    <div class="kpi-icon">🫙</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Order Value</div>
+    <div class="kpi-value" style="font-size:1.1rem;"><%- formatINR(kpis.totalOrderValue) %></div>
+    <div class="kpi-icon">💰</div>
+  </div>
+</div>
+
+<!-- Finance KPIs -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Sponsorship Income</div>
+    <div class="kpi-value" style="font-size:1.1rem;"><%- formatINR(kpis.totalSponsorship) %></div>
+    <div class="kpi-icon">🏢</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Donation Income</div>
+    <div class="kpi-value" style="font-size:1.1rem;"><%- formatINR(kpis.totalDonation) %></div>
+    <div class="kpi-icon">🤝</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Received from Volunteers</div>
+    <div class="kpi-value" style="font-size:1.1rem;color:var(--accent);"><%- formatINR(kpis.totalRemitted) %></div>
+    <div class="kpi-sub">Cash paid to admin</div>
+    <div class="kpi-icon">🏦</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Expenses</div>
+    <div class="kpi-value" style="font-size:1.1rem;color:var(--danger);"><%- formatINR(kpis.totalExpenses) %></div>
+    <div class="kpi-icon">🧾</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Net Balance</div>
+    <div class="kpi-value" style="font-size:1.1rem;color:<%= kpis.netBalance >= 0 ? 'var(--accent)' : 'var(--danger)' %>;">
+      <%- formatINR(kpis.netBalance) %>
+    </div>
+    <div class="kpi-sub">Income + Received − Expenses</div>
+    <div class="kpi-icon">📈</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Quick Actions</div>
+  <div class="card-body" style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+    <a href="/admin/volunteers/new" class="btn btn-primary">➕ Add Volunteer</a>
+    <a href="/admin/volunteers" class="btn btn-outline">👥 Volunteer Payments</a>
+    <a href="/admin/income" class="btn btn-outline">💰 Record Income</a>
+    <a href="/admin/expenses" class="btn btn-outline">🧾 Add Expense</a>
+    <a href="/admin/sponsors" class="btn btn-outline">🏢 Manage Sponsors</a>
+    <a href="/admin/config" class="btn btn-outline">⚙️ Configuration</a>
+  </div>
+</div>

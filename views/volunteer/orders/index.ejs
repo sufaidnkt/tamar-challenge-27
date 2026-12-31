@@ -1,0 +1,81 @@
+<% locals.activePage = 'orders'; %>
+<div class="page-header">
+  <h1 class="page-title">My Orders</h1>
+  <a href="/volunteer/orders/new" class="btn btn-primary">➕ New Order</a>
+</div>
+
+<!-- Search & Filter -->
+<div class="card" style="margin-bottom:1rem;">
+  <div class="card-body">
+    <form method="GET" class="search-bar">
+      <input type="text" name="search" class="form-control" placeholder="Search name, order no, mobile…" value="<%= query.search || '' %>">
+      <select name="status" class="form-control" style="max-width:150px;">
+        <option value="">All Status</option>
+        <option value="paid" <%= query.status === 'paid' ? 'selected' : '' %>>Paid</option>
+        <option value="unpaid" <%= query.status === 'unpaid' ? 'selected' : '' %>>Unpaid</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Search</button>
+      <a href="/volunteer/orders" class="btn btn-outline">Clear</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <% if (!orders.length) { %>
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <p>No orders found. <a href="/volunteer/orders/new">Create one now</a>.</p>
+      </div>
+    <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Order No</th>
+          <th>Customer</th>
+          <th class="hide-mobile">Mobile</th>
+          <th class="hide-mobile">Boxes</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th class="hide-mobile">Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% orders.forEach(o => { %>
+        <tr>
+          <td><code style="color:var(--accent);font-size:0.8rem;"><%= o.orderNumber %></code></td>
+          <td>
+            <div><%= o.customerName %></div>
+            <% if (o.source === 'public_request') { %><span class="badge badge-info" style="font-size:0.65rem;">Public</span><% } %>
+          </td>
+          <td class="hide-mobile"><%= o.customerMobile || '—' %></td>
+          <td class="hide-mobile" style="text-align:center;"><%= o.boxCount %></td>
+          <td><%- formatINR(o.totalAmount) %></td>
+          <td>
+            <% if (o.paymentStatus === 'paid') { %>
+              <span class="badge badge-success">Paid</span>
+            <% } else { %>
+              <span class="badge badge-danger">Unpaid</span>
+            <% } %>
+          </td>
+          <td class="hide-mobile"><%- formatDate(o.createdAt) %></td>
+          <td>
+            <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+              <a href="/volunteer/orders/<%= o._id %>/edit" class="btn btn-outline btn-sm">Edit</a>
+              <form action="/volunteer/orders/<%= o._id %>/payment?_method=PATCH" method="POST" class="payment-toggle-form" style="margin:0;">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-sm <%= o.paymentStatus === 'paid' ? 'btn-warning' : 'btn-primary' %>">
+                  <%= o.paymentStatus === 'paid' ? 'Mark Unpaid' : 'Mark Paid' %>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <%- include('../../partials/pagination', { pages, currentPage, total, query }) %>
+    <% } %>
+  </div>
+</div>

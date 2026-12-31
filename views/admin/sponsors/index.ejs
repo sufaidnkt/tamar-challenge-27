@@ -1,0 +1,66 @@
+<% locals.activePage = 'sponsors'; %>
+<div class="page-header">
+  <h1 class="page-title">Sponsor Management</h1>
+  <a href="/admin/sponsors/new" class="btn btn-primary">➕ Add Sponsor</a>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <% if (!sponsors.length) { %>
+      <div class="empty-state">
+        <div class="empty-icon">🏢</div>
+        <p>No sponsors yet. <a href="/admin/sponsors/new">Add the first sponsor</a>.</p>
+      </div>
+    <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Logo</th>
+          <th>Name</th>
+          <th>Weight</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% sponsors.forEach(s => { %>
+        <tr>
+          <td>
+            <% if (s.logo) { %>
+              <img src="<%= s.logo %>" alt="<%= s.name %>" style="height:40px;width:auto;border-radius:4px;background:#fff;padding:2px;">
+            <% } else { %>
+              <div style="width:40px;height:40px;background:var(--bg-dark);border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);">🏢</div>
+            <% } %>
+          </td>
+          <td><strong><%= s.name %></strong></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <div style="width:60px;height:6px;background:var(--bg-dark);border-radius:3px;overflow:hidden;">
+                <div style="width:<%= s.weight %>%;height:100%;background:var(--accent);"></div>
+              </div>
+              <span style="font-size:0.8rem;color:var(--text-muted);"><%= s.weight %></span>
+            </div>
+          </td>
+          <td>
+            <% if (s.isActive) { %>
+              <span class="badge badge-success">Active</span>
+            <% } else { %>
+              <span class="badge badge-muted">Inactive</span>
+            <% } %>
+          </td>
+          <td>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <a href="/admin/sponsors/<%= s._id %>/edit" class="btn btn-outline btn-sm">Edit</a>
+              <form action="/admin/sponsors/<%= s._id %>?_method=DELETE" method="POST" style="margin:0;" data-confirm="Remove this sponsor?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>

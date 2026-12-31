@@ -1,0 +1,44 @@
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
+function safeName(original) {
+  return Date.now() + '-' + path.basename(original).replace(/[^a-zA-Z0-9._-]/g, '_');
+}
+
+function makeStorage(subfolder) {
+  const dest = path.join(__dirname, '..', 'public', 'uploads', subfolder);
+  fs.mkdirSync(dest, { recursive: true });
+  return multer.diskStorage({
+    destination: (req, file, cb) => cb(null, dest),
+    filename: (req, file, cb) => cb(null, safeName(file.originalname)),
+  });
+}
+
+function imageFilter(req, file, cb) {
+  if (/^image\/(jpeg|jpg|png|gif|webp)$/.test(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(new Error('Only image files are allowed.'), false);
+  }
+}
+
+const uploadPhoto = multer({
+  storage: makeStorage('photos'),
+  fileFilter: imageFilter,
+  limits: { fileSize: 2 * 1024 * 1024 },
+});
+
+const uploadLogo = multer({
+  storage: makeStorage('logos'),
+  fileFilter: imageFilter,
+  limits: { fileSize: 2 * 1024 * 1024 },
+});
+
+const uploadReceipt = multer({
+  storage: makeStorage('receipts'),
+  fileFilter: imageFilter,
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
+module.exports = { uploadPhoto, uploadLogo, uploadReceipt };

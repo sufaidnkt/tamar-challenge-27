@@ -1,0 +1,189 @@
+<% locals.activePage = 'remittances'; %>
+<div class="page-header">
+  <h1 class="page-title">Volunteer Payments</h1>
+  <button class="btn btn-primary" id="openPaymentModal">💸 Record Payment</button>
+</div>
+
+<!-- Volunteer Balance Summary -->
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-header">📊 Volunteer Balances</div>
+
+  <!-- Desktop table -->
+  <div class="table-wrapper hide-mobile-block">
+    <table>
+      <thead>
+        <tr>
+          <th>Volunteer</th>
+          <th style="text-align:right;">Total Amount</th>
+          <th style="text-align:right;">Paid to Admin</th>
+          <th style="text-align:right;">Balance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% volunteers.forEach(v => { %>
+        <% const s = summaries[v._id] || {}; const bal = s.balance || 0; %>
+        <tr>
+          <td><strong><%= v.name %></strong></td>
+          <td style="text-align:right;"><%- formatINR(s.totalValue || 0) %></td>
+          <td style="text-align:right;color:var(--info);"><%- formatINR(s.totalPaid || 0) %></td>
+          <td style="text-align:right;font-weight:700;color:<%= bal > 0 ? 'var(--warning)' : 'var(--accent)' %>;">
+            <%- formatINR(bal) %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mobile cards -->
+  <div class="show-mobile-block">
+    <% volunteers.forEach(v => { %>
+    <% const s = summaries[v._id] || {}; const bal = s.balance || 0; %>
+    <div style="padding:0.9rem 1rem;border-bottom:1px solid var(--border-color);">
+      <div style="font-weight:700;font-size:0.95rem;margin-bottom:0.6rem;"><%= v.name %></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;text-align:center;">
+        <div>
+          <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;">Total</div>
+          <div style="font-size:0.85rem;font-weight:600;"><%- formatINR(s.totalValue || 0) %></div>
+        </div>
+        <div>
+          <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;">Paid</div>
+          <div style="font-size:0.85rem;font-weight:600;color:var(--info);"><%- formatINR(s.totalPaid || 0) %></div>
+        </div>
+        <div>
+          <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;">Balance</div>
+          <div style="font-size:0.85rem;font-weight:700;color:<%= bal > 0 ? 'var(--warning)' : 'var(--accent)' %>;"><%- formatINR(bal) %></div>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+</div>
+
+<!-- Payment History -->
+<div class="card">
+  <div class="card-header">
+    Payment History
+    <form method="GET" style="display:flex;gap:0.5rem;margin:0;flex-wrap:wrap;">
+      <select name="volunteerId" class="form-control" style="max-width:180px;padding:0.3rem 0.6rem;">
+        <option value="">All Volunteers</option>
+        <% volunteers.forEach(v => { %>
+          <option value="<%= v._id %>" <%= selectedVolunteer == v._id ? 'selected' : '' %>><%= v.name %></option>
+        <% }) %>
+      </select>
+      <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+    </form>
+  </div>
+  <div class="table-wrapper">
+    <% if (!remittances.length) { %>
+      <div class="empty-state"><div class="empty-icon">💸</div><p>No payments recorded yet.</p></div>
+    <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Volunteer</th>
+          <th>Amount</th>
+          <th class="hide-mobile">Reference</th>
+          <th class="hide-mobile">Recorded By</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% remittances.forEach(r => { %>
+        <tr>
+          <td><%- formatDate(r.receivedDate) %></td>
+          <td><strong><%= r.volunteerId?.name || '—' %></strong></td>
+          <td style="color:var(--accent);font-weight:600;"><%- formatINR(r.amount) %></td>
+          <td class="hide-mobile"><%= r.reference || '—' %></td>
+          <td class="hide-mobile"><%= r.recordedBy?.name || '—' %></td>
+          <td>
+            <form action="/admin/remittances/<%= r._id %>?_method=DELETE" method="POST" style="margin:0;" data-confirm="Delete this payment record?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" style="background:none;border:none;cursor:pointer;font-size:1.1rem;padding:0;" title="Delete">🗑️</button>
+            </form>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<!-- Record Payment Modal -->
+<div class="pub-modal-overlay" id="paymentModalOverlay">
+  <div class="pub-modal">
+    <div class="modal-drag-handle"></div>
+    <button class="modal-close" id="closePaymentModal" aria-label="Close">✕</button>
+    <div class="pub-modal-title">💸 Record Volunteer Payment</div>
+
+    <div class="pub-contact-box" style="background:rgba(88,166,255,0.07);border-color:rgba(88,166,255,0.25);">
+      <p style="color:var(--text-secondary);font-size:0.8rem;margin:0;">
+        Record cash received from a volunteer. This reduces their outstanding balance.
+      </p>
+    </div>
+
+    <div style="height:0.75rem;"></div>
+
+    <form action="/admin/remittances" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <div class="form-group">
+        <label class="form-label" style="color:var(--text-secondary);">Volunteer <span style="color:var(--danger);">*</span></label>
+        <select name="volunteerId" class="pub-modal .form-control" required
+          style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:var(--text-primary);padding:0.65rem 0.9rem;font-size:0.9rem;outline:none;">
+          <option value="">Select volunteer…</option>
+          <% volunteers.forEach(v => { %>
+            <option value="<%= v._id %>"><%= v.name %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+        <div class="form-group">
+          <label class="form-label" style="color:var(--text-secondary);">Amount (₹) <span style="color:var(--danger);">*</span></label>
+          <input type="number" name="amount" min="0.01" step="0.01" placeholder="0.00" required
+            style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:var(--text-primary);padding:0.65rem 0.9rem;font-size:0.9rem;outline:none;box-sizing:border-box;">
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="color:var(--text-secondary);">Date <span style="color:var(--danger);">*</span></label>
+          <input type="date" name="receivedDate" required
+            value="<%= new Date().toISOString().split('T')[0] %>"
+            style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:var(--text-primary);padding:0.65rem 0.9rem;font-size:0.9rem;outline:none;box-sizing:border-box;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" style="color:var(--text-secondary);">Reference</label>
+        <input type="text" name="reference" placeholder="UPI ref / receipt no"
+          style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:var(--text-primary);padding:0.65rem 0.9rem;font-size:0.9rem;outline:none;box-sizing:border-box;">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" style="color:var(--text-secondary);">Notes</label>
+        <textarea name="notes" rows="2" placeholder="Any additional notes…"
+          style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:var(--text-primary);padding:0.65rem 0.9rem;font-size:0.9rem;outline:none;resize:vertical;box-sizing:border-box;"></textarea>
+      </div>
+
+      <button type="submit" style="width:100%;padding:0.9rem;background:#4ade80;color:#06111c;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;margin-top:0.25rem;box-shadow:0 0 16px rgba(74,222,128,0.25);">
+        Record Payment 💸
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+const pmOverlay = document.getElementById('paymentModalOverlay');
+document.getElementById('openPaymentModal')?.addEventListener('click', () => {
+  pmOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+});
+document.getElementById('closePaymentModal')?.addEventListener('click', () => {
+  pmOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+});
+pmOverlay?.addEventListener('click', e => {
+  if (e.target === pmOverlay) { pmOverlay.classList.remove('open'); document.body.style.overflow = ''; }
+});
+</script>

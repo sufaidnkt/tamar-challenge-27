@@ -1,0 +1,74 @@
+<% locals.activePage = 'orders'; %>
+<div class="page-header">
+  <h1 class="page-title">All Orders</h1>
+  <a href="/admin/reports/pdf<%= query.volunteerId ? '?volunteerId=' + query.volunteerId : '' %>" target="_blank" class="btn btn-outline btn-sm">📄 Export PDF</a>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom:1rem;">
+  <div class="card-body">
+    <form method="GET" class="search-bar">
+      <input type="text" name="search" class="form-control" placeholder="Search name, order no, mobile…" value="<%= query.search || '' %>">
+      <select name="volunteerId" class="form-control" style="max-width:200px;">
+        <option value="">All Volunteers</option>
+        <% volunteers.forEach(v => { %>
+          <option value="<%= v._id %>" <%= query.volunteerId == v._id ? 'selected' : '' %>><%= v.name %></option>
+        <% }) %>
+      </select>
+      <select name="status" class="form-control" style="max-width:150px;">
+        <option value="">All Payments</option>
+        <option value="paid" <%= query.status === 'paid' ? 'selected' : '' %>>Paid</option>
+        <option value="unpaid" <%= query.status === 'unpaid' ? 'selected' : '' %>>Unpaid</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="/admin/orders" class="btn btn-outline">Clear</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <% if (!orders.length) { %>
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <p>No orders found.</p>
+      </div>
+    <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Order No</th>
+          <th>Customer</th>
+          <th>Mobile</th>
+          <th class="hide-mobile">Volunteer</th>
+          <th class="hide-mobile">Boxes</th>
+          <th>Total</th>
+          <th>Payment</th>
+          <th class="hide-mobile">Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% orders.forEach(o => { %>
+        <tr>
+          <td><code style="color:var(--accent);"><%= o.orderNumber %></code></td>
+          <td><%= o.customerName %></td>
+          <td><%= o.customerMobile || '—' %></td>
+          <td class="hide-mobile"><%= o.volunteerId?.name || '—' %></td>
+          <td class="hide-mobile" style="text-align:center;"><%= o.boxCount %></td>
+          <td><%- formatINR(o.totalAmount) %></td>
+          <td>
+            <% if (o.paymentStatus === 'paid') { %>
+              <span class="badge badge-success">Paid</span>
+            <% } else { %>
+              <span class="badge badge-danger">Unpaid</span>
+            <% } %>
+          </td>
+          <td class="hide-mobile"><%- formatDate(o.createdAt) %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <%- include('../../partials/pagination', { pages, currentPage, total, query }) %>
+    <% } %>
+  </div>
+</div>

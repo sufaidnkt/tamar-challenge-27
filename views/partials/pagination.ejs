@@ -1,0 +1,20 @@
+<% if (pages > 1) { %>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-top:1rem;flex-wrap:wrap;gap:0.5rem;">
+  <div style="font-size:0.8rem;color:var(--text-muted);">
+    Showing page <%= currentPage %> of <%= pages %> (<%= total %> total)
+  </div>
+  <div class="pagination">
+    <% const buildUrl = (p) => {
+      const q = Object.assign({}, query || {}, { page: p });
+      return '?' + Object.entries(q).map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    } %>
+    <a href="<%= buildUrl(1) %>" class="page-btn <%= currentPage === 1 ? 'disabled' : '' %>">«</a>
+    <a href="<%= buildUrl(Math.max(1, currentPage - 1)) %>" class="page-btn <%= currentPage === 1 ? 'disabled' : '' %>">‹</a>
+    <% for (let p = Math.max(1, currentPage - 2); p <= Math.min(pages, currentPage + 2); p++) { %>
+      <a href="<%= buildUrl(p) %>" class="page-btn <%= p === currentPage ? 'active' : '' %>"><%= p %></a>
+    <% } %>
+    <a href="<%= buildUrl(Math.min(pages, currentPage + 1)) %>" class="page-btn <%= currentPage === pages ? 'disabled' : '' %>">›</a>
+    <a href="<%= buildUrl(pages) %>" class="page-btn <%= currentPage === pages ? 'disabled' : '' %>">»</a>
+  </div>
+</div>
+<% } %>

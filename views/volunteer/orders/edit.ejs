@@ -1,0 +1,49 @@
+<% locals.activePage = 'orders'; %>
+<div class="page-header">
+  <h1 class="page-title">Edit Order <code style="color:var(--accent);font-size:1rem;"><%= order.orderNumber %></code></h1>
+  <a href="/volunteer/orders" class="btn btn-outline btn-sm">← Back</a>
+</div>
+
+<div class="card" style="max-width:560px;">
+  <div class="card-body">
+    <form action="/volunteer/orders/<%= order._id %>?_method=PUT&_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="form-group">
+        <label class="form-label">Customer Name <span class="required">*</span></label>
+        <input type="text" name="customerName" class="form-control" value="<%= order.customerName %>" required>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Number of Boxes <span class="required">*</span></label>
+          <input type="number" name="boxCount" id="boxCount" class="form-control" min="1" value="<%= order.boxCount %>" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Order Total</label>
+          <div class="form-control" id="totalPriceDisplay" data-price="<%= boxPrice %>" style="color:var(--accent);font-weight:700;">
+            <%- formatINR(order.boxCount * boxPrice) %>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Customer Mobile</label>
+        <input type="tel" name="customerMobile" class="form-control" value="<%= order.customerMobile || '' %>" inputmode="numeric">
+      </div>
+      <% if (order.customerPhoto) { %>
+      <div class="form-group">
+        <div class="form-label">Current Photo</div>
+        <img src="<%= order.customerPhoto %>" alt="" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--border-color);">
+      </div>
+      <% } %>
+      <div class="form-group">
+        <label class="form-label">Replace Photo</label>
+        <input type="file" name="customerPhoto" id="customerPhoto" class="form-control" accept="image/*">
+        <div class="photo-preview" style="display:none;"><img id="photoPreviewImg" src="" alt="Preview"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="2"><%= order.notes || '' %></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+    </form>
+  </div>
+</div>

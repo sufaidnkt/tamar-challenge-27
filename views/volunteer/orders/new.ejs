@@ -1,0 +1,58 @@
+<% locals.activePage = 'new-order'; %>
+<div class="page-header">
+  <h1 class="page-title">New Order</h1>
+  <a href="/volunteer/orders" class="btn btn-outline btn-sm">← Back</a>
+</div>
+
+<div class="card" style="max-width:560px;">
+  <div class="card-body">
+    <form action="/volunteer/orders?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="form-group">
+        <label class="form-label">Customer Name <span class="required">*</span></label>
+        <input type="text" name="customerName" class="form-control" placeholder="Full name" required autofocus>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Number of Boxes <span class="required">*</span></label>
+          <input type="number" name="boxCount" id="boxCount" class="form-control" min="1" value="1" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Order Total</label>
+          <div class="form-control" id="totalPriceDisplay" data-price="<%= boxPrice %>" style="color:var(--accent);font-weight:700;">
+            <%- formatINR(boxPrice) %>
+          </div>
+        </div>
+      </div>
+      <div class="form-hint" style="margin-top:-0.75rem;margin-bottom:1rem;">
+        Box price: <%- formatINR(boxPrice) %> per box
+      </div>
+      <div class="form-group">
+        <label class="form-label">Customer Mobile</label>
+        <input type="tel" name="customerMobile" class="form-control" placeholder="Optional" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Customer Photo</label>
+        <input type="file" name="customerPhoto" id="customerPhoto" class="form-control" accept="image/*">
+        <div class="photo-preview" style="display:none;">
+          <img id="photoPreviewImg" src="" alt="Preview">
+        </div>
+        <div class="form-hint">Optional. Max 2MB image.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="2" placeholder="Delivery instructions, special notes…"></textarea>
+      </div>
+      <div class="info-box" style="margin-bottom:1rem;">
+        🔒 This order will be automatically associated with your volunteer account.
+      </div>
+
+      <!-- TODO: Customer Status Image -->
+      <div class="warning-box" style="margin-bottom:1rem;">
+        📸 <strong>Customer Status Image:</strong> Feature pending — campaign template not yet provided. Will be enabled once the template is ready.
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Create Order</button>
+    </form>
+  </div>
+</div>

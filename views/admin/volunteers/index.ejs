@@ -1,0 +1,101 @@
+<% locals.activePage = 'volunteers'; %>
+<div class="page-header">
+  <h1 class="page-title">Volunteers</h1>
+  <a href="/admin/volunteers/new" class="btn btn-primary">➕ Add Volunteer</a>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <% if (!volunteers.length) { %>
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <p>No volunteers yet. <a href="/admin/volunteers/new">Add the first one</a>.</p>
+      </div>
+    <% } else { %>
+    <table class="volunteers-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th class="hide-mobile">Mobile</th>
+          <th>Code</th>
+          <th class="hide-mobile">Status</th>
+          <th class="hide-mobile">Orders</th>
+          <th class="hide-mobile">Boxes</th>
+          <th class="hide-mobile">Total Amount</th>
+          <th class="hide-mobile">Volunteer Paid</th>
+          <th>Balance</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% volunteers.forEach(v => { %>
+        <% const s = summaries[v._id] || {}; %>
+        <tr>
+          <td class="vol-name"><strong><%= v.name %></strong></td>
+          <td class="hide-mobile"><%= v.mobileNumber %></td>
+          <td class="vol-code">
+            <span style="font-family:monospace;font-size:0.85rem;letter-spacing:0.08em;color:var(--accent);"><%= v.plainCode || '——' %></span>
+          </td>
+          <td class="hide-mobile">
+            <% if (v.status === 'active') { %>
+              <span class="badge badge-success">Active</span>
+            <% } else { %>
+              <span class="badge badge-danger">Inactive</span>
+            <% } %>
+          </td>
+          <td class="hide-mobile" style="text-align:center;font-weight:600;"><%= s.totalOrders || 0 %></td>
+          <td class="hide-mobile" style="text-align:center;font-weight:600;"><%= s.totalBoxes || 0 %></td>
+          <td class="hide-mobile"><%- formatINR(s.totalValue || 0) %></td>
+          <td class="hide-mobile" style="color:var(--info);"><%- formatINR(s.totalPaid || 0) %></td>
+          <td class="vol-balance">
+            <% const bal = s.balance || 0; %>
+            <div style="font-size:0.7rem;color:var(--text-muted);text-align:right;">Balance</div>
+            <span style="font-weight:700;color:<%= bal > 0 ? 'var(--warning)' : 'var(--accent)' %>;">
+              <%- formatINR(bal) %>
+            </span>
+          </td>
+          <td class="vol-stats" style="display:flex;gap:1rem;padding-top:0.1rem;border-top:1px solid rgba(255,255,255,0.05);margin-top:0.2rem;">
+            <span style="font-size:0.75rem;color:var(--text-muted);">📦 <strong style="color:var(--text-secondary);"><%= s.totalBoxes || 0 %></strong> boxes</span>
+            <span style="font-size:0.75rem;color:var(--text-muted);">💰 <strong style="color:var(--text-secondary);"><%- formatINR(s.totalValue || 0) %></strong></span>
+          </td>
+          <td class="vol-actions">
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <a href="/admin/volunteers/<%= v._id %>/edit" title="Edit" style="color:var(--accent);font-size:1.1rem;text-decoration:none;">✏️</a>
+              <a href="/admin/orders?volunteerId=<%= v._id %>" title="View Orders" style="color:var(--info);font-size:1.1rem;text-decoration:none;">📦</a>
+              <form action="/admin/volunteers/<%= v._id %>/toggle?_method=PATCH" method="POST" style="margin:0;" data-confirm="<%= v.status === 'active' ? 'Deactivate this volunteer?' : 'Activate this volunteer?' %>">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" title="<%= v.status === 'active' ? 'Deactivate' : 'Activate' %>" style="background:none;border:none;cursor:pointer;font-size:1.1rem;padding:0;">
+                  <%= v.status === 'active' ? '🔴' : '🟢' %>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+      <!-- Totals row -->
+      <tfoot>
+        <tr style="border-top:2px solid var(--border-color);background:var(--bg-surface);">
+          <td colspan="4" style="padding:0.75rem 1rem;font-weight:700;color:var(--text-secondary);">TOTAL</td>
+          <td class="hide-mobile" style="padding:0.75rem 1rem;font-weight:700;text-align:center;">
+            <%= volunteers.reduce((s, v) => s + (summaries[v._id]?.totalOrders || 0), 0) %>
+          </td>
+          <td class="hide-mobile" style="padding:0.75rem 1rem;font-weight:700;text-align:center;">
+            <%= volunteers.reduce((s, v) => s + (summaries[v._id]?.totalBoxes || 0), 0) %>
+          </td>
+          <td class="hide-mobile" style="padding:0.75rem 1rem;font-weight:700;">
+            <%- formatINR(volunteers.reduce((s, v) => s + (summaries[v._id]?.totalValue || 0), 0)) %>
+          </td>
+          <td class="hide-mobile" style="padding:0.75rem 1rem;font-weight:700;color:var(--info);">
+            <%- formatINR(volunteers.reduce((s, v) => s + (summaries[v._id]?.totalPaid || 0), 0)) %>
+          </td>
+          <td style="padding:0.75rem 1rem;font-weight:700;color:var(--warning);">
+            <%- formatINR(volunteers.reduce((s, v) => s + (summaries[v._id]?.balance || 0), 0)) %>
+          </td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    <% } %>
+  </div>
+</div>

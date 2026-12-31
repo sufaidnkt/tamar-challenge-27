@@ -1,0 +1,25 @@
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-icon">🌴</span>
+    <div class="brand-text">KMCC Tamar<br>Challenge 2027</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">My Campaign</div>
+    <a href="/volunteer/dashboard" class="nav-link <%= locals.activePage === 'dashboard' ? 'active' : '' %>">
+      <span class="nav-icon">📊</span> My Dashboard
+    </a>
+    <a href="/volunteer/orders" class="nav-link <%= locals.activePage === 'orders' ? 'active' : '' %>">
+      <span class="nav-icon">📦</span> My Orders
+    </a>
+    <a href="/volunteer/orders/new" class="nav-link <%= locals.activePage === 'new-order' ? 'active' : '' %>">
+      <span class="nav-icon">➕</span> New Order
+    </a>
+    <a href="/" class="nav-link">
+      <span class="nav-icon">🌐</span> Public Page
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div>Logged in as</div>
+    <div style="color:var(--accent);font-weight:600;"><%= session.name %></div>
+  </div>
+</aside>

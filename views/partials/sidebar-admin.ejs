@@ -1,0 +1,51 @@
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-icon">🌴</span>
+    <div class="brand-text">KMCC Tamar<br>Challenge 2027</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Overview</div>
+    <a href="/admin/dashboard" class="nav-link <%= locals.activePage === 'dashboard' ? 'active' : '' %>">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+
+    <div class="sidebar-section-label">Campaign</div>
+    <a href="/admin/volunteers" class="nav-link <%= locals.activePage === 'volunteers' ? 'active' : '' %>">
+      <span class="nav-icon">👥</span> Volunteers
+    </a>
+    <a href="/admin/orders" class="nav-link <%= locals.activePage === 'orders' ? 'active' : '' %>">
+      <span class="nav-icon">📦</span> Orders
+    </a>
+    <a href="/admin/remittances" class="nav-link <%= locals.activePage === 'remittances' ? 'active' : '' %>">
+      <span class="nav-icon">💸</span> Volunteer Payments
+    </a>
+
+    <div class="sidebar-section-label">Finance</div>
+    <a href="/admin/income" class="nav-link <%= locals.activePage === 'income' ? 'active' : '' %>">
+      <span class="nav-icon">💰</span> Income
+    </a>
+    <a href="/admin/expenses" class="nav-link <%= locals.activePage === 'expenses' ? 'active' : '' %>">
+      <span class="nav-icon">🧾</span> Expenses
+    </a>
+
+    <div class="sidebar-section-label">Settings</div>
+    <a href="/admin/sponsors" class="nav-link <%= locals.activePage === 'sponsors' ? 'active' : '' %>">
+      <span class="nav-icon">🏢</span> Sponsors
+    </a>
+    <a href="/admin/config" class="nav-link <%= locals.activePage === 'config' ? 'active' : '' %>">
+      <span class="nav-icon">⚙️</span> Configuration
+    </a>
+
+    <div class="sidebar-section-label">Reports</div>
+    <a href="/admin/reports/pdf" class="nav-link" target="_blank">
+      <span class="nav-icon">📄</span> Export PDF
+    </a>
+    <a href="/" class="nav-link">
+      <span class="nav-icon">🌐</span> Public Page
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div>Logged in as</div>
+    <div style="color:var(--accent);font-weight:600;"><%= session.name %></div>
+  </div>
+</aside>
