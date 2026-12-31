@@ -16,6 +16,9 @@ const Config = require('./models/Config');
 
 const app = express();
 
+// Trust Vercel/proxy X-Forwarded-For headers (required for rate limiting behind load balancer)
+app.set('trust proxy', 1);
+
 // View engine
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
