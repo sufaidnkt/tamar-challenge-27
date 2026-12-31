@@ -1,21 +1,32 @@
 const User = require('../models/User');
 const Config = require('../models/Config');
+const Order = require('../models/Order');
 const { generatePoster } = require('../services/posterService');
 const { validationResult } = require('express-validator');
 
+// Standalone poster generator form — volunteers only
 exports.showForm = async (req, res) => {
   const config = await Config.getConfig();
-  // If logged in as volunteer, pre-fill their info
-  let volunteer = null;
-  if (req.session.role === 'volunteer') {
-    volunteer = await User.findById(req.session.userId, 'name mobileNumber plainCode');
-  }
+  const volunteer = await User.findById(req.session.userId, 'name mobileNumber plainCode');
   res.render('poster/index', {
     title: 'Generate Participation Poster',
     layout: 'plain',
     config,
     volunteer,
     flash: res.locals.flash,
+  });
+};
+
+// Poster result page — shown after order creation (volunteer + public)
+exports.showResult = async (req, res) => {
+  const { orderNumber, customerName, volunteerCode, customerPhotoPath } = req.query;
+  res.render('poster/result', {
+    title: 'Your Participation Poster',
+    layout: false,
+    orderNumber: orderNumber || '',
+    customerName: customerName || '',
+    volunteerCode: volunteerCode || '',
+    customerPhotoPath: customerPhotoPath || '',
   });
 };
 

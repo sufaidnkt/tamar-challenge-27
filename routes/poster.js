@@ -1,12 +1,17 @@
 const express = require('express');
 const router = express.Router();
 const posterController = require('../controllers/posterController');
+const { isVolunteer } = require('../middleware/auth');
 const { uploadPhoto } = require('../middleware/upload');
 const { publicOrderLimiter } = require('../middleware/rateLimiter');
 const { body } = require('express-validator');
 const User = require('../models/User');
 
-router.get('/', posterController.showForm);
+// Main form — volunteers only
+router.get('/', isVolunteer, posterController.showForm);
+
+// Result page — after order creation (volunteer or public with query params)
+router.get('/result', posterController.showResult);
 
 // Volunteer lookup by code (for live preview in form)
 router.get('/lookup-vol', async (req, res) => {

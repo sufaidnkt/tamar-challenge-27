@@ -56,9 +56,17 @@ exports.submitPublicRequest = async (req, res) => {
     auditLog: [{ action: 'created', detail: 'Public order request' }],
   });
 
+  const params = new URLSearchParams({
+    orderNumber,
+    customerName,
+    volunteerCode,
+    ...(customerPhoto ? { customerPhotoPath: customerPhoto } : {}),
+  });
+
   return res.json({
     success: true,
     orderNumber,
-    message: `Order ${orderNumber} placed successfully! Thank you. Our team will get in touch with you for delivery details.`,
+    posterUrl: `/poster/result?${params.toString()}`,
+    message: `Order ${orderNumber} placed successfully!`,
   });
 };

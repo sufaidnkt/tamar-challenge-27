@@ -51,7 +51,8 @@ exports.orderCreate = async (req, res) => {
   const { pricePerBoxSnapshot, totalAmount } = await buildOrderTotals(Number(boxCount), config.boxPrice);
   const customerPhoto = req.file ? `/uploads/photos/${req.file.filename}` : undefined;
 
-  const order = await Order.create({
+  const volunteer = await require('../models/User').findById(req.session.userId, 'plainCode');
+  await Order.create({
     orderNumber, customerName, boxCount: Number(boxCount),
     pricePerBoxSnapshot, totalAmount,
     customerMobile, notes, customerPhoto,
@@ -59,8 +60,14 @@ exports.orderCreate = async (req, res) => {
     source: 'volunteer',
     auditLog: [{ action: 'created', by: req.session.userId, detail: `Order created by volunteer` }],
   });
-  req.flash('success', `Order ${orderNumber} created successfully.`);
-  res.redirect('/volunteer/orders');
+  // Redirect to poster result page
+  const params = new URLSearchParams({
+    orderNumber,
+    customerName,
+    volunteerCode: volunteer?.plainCode || '',
+    ...(customerPhoto ? { customerPhotoPath: customerPhoto } : {}),
+  });
+  res.redirect(`/poster/result?${params.toString()}`);
 };
 
 exports.orderEdit = async (req, res) => {
