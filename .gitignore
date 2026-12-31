@@ -9,3 +9,6 @@ public/uploads/receipts/*
 .DS_Store
 *.log
 .playwright-mcp/
+# Large embedded-asset files — copy manually to public/ before running
+public/poster-template.html
+public/images/Nellikuth*
