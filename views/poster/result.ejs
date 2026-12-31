@@ -150,9 +150,9 @@
     <% if (volunteerCode) { %>
     formData.append('volunteerCode', '<%= volunteerCode %>');
     <% } %>
-    // Pass photo path as text — server reads it from disk directly (no re-upload)
-    <% if (customerPhotoPath) { %>
-    formData.append('savedPhotoPath', '<%= customerPhotoPath %>');
+    // Pass session key — server reads photo from MongoDB-backed session (Vercel-safe)
+    <% if (photoKey) { %>
+    formData.append('photoKey', '<%= photoKey %>');
     <% } %>
 
     const res = await fetch('/poster/generate?_csrf=<%= csrfToken %>', {

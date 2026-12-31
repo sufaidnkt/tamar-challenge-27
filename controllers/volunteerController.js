@@ -49,23 +49,32 @@ exports.orderCreate = async (req, res) => {
   const config = await Config.getConfig();
   const orderNumber = await getNextOrderNumber();
   const { pricePerBoxSnapshot, totalAmount } = await buildOrderTotals(Number(boxCount), config.boxPrice);
-  const customerPhoto = req.file ? `/uploads/photos/${req.file.filename}` : undefined;
+
+  // Convert uploaded photo to data URI in memory (no disk write, works on Vercel)
+  let photoDataUri = '';
+  if (req.file?.buffer) {
+    const mime = req.file.mimetype || 'image/jpeg';
+    photoDataUri = `data:${mime};base64,${req.file.buffer.toString('base64')}`;
+    // Store in session (MongoDB-backed) so it persists across serverless instances
+    req.session[`photo_${orderNumber}`] = photoDataUri;
+  }
 
   const volunteer = await require('../models/User').findById(req.session.userId, 'plainCode');
   await Order.create({
     orderNumber, customerName, boxCount: Number(boxCount),
     pricePerBoxSnapshot, totalAmount,
-    customerMobile, notes, customerPhoto,
+    customerMobile, notes,
     volunteerId: req.session.userId,
     source: 'volunteer',
     auditLog: [{ action: 'created', by: req.session.userId, detail: `Order created by volunteer` }],
   });
-  // Redirect to poster result page
+
+  // Redirect to poster result page — pass session key instead of file path
   const params = new URLSearchParams({
     orderNumber,
     customerName,
     volunteerCode: volunteer?.plainCode || '',
-    ...(customerPhoto ? { customerPhotoPath: customerPhoto } : {}),
+    ...(photoDataUri ? { photoKey: `photo_${orderNumber}` } : {}),
   });
   res.redirect(`/poster/result?${params.toString()}`);
 };

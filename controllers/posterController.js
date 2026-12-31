@@ -19,14 +19,14 @@ exports.showForm = async (req, res) => {
 
 // Poster result page — shown after order creation (volunteer + public)
 exports.showResult = async (req, res) => {
-  const { orderNumber, customerName, volunteerCode, customerPhotoPath } = req.query;
+  const { orderNumber, customerName, volunteerCode, photoKey } = req.query;
   res.render('poster/result', {
     title: 'Your Participation Poster',
     layout: false,
     orderNumber: orderNumber || '',
     customerName: customerName || '',
     volunteerCode: volunteerCode || '',
-    customerPhotoPath: customerPhotoPath || '',
+    photoKey: photoKey || '',
   });
 };
 
@@ -36,27 +36,21 @@ exports.generate = async (req, res) => {
     return res.status(422).json({ error: errors.array()[0].msg });
   }
 
-  const { customerName, volunteerCode, savedPhotoPath } = req.body;
-  const path = require('path');
-  const fs   = require('fs');
+  const { customerName, volunteerCode, photoKey } = req.body;
 
-  // 1. Direct upload (from /poster form) → in-memory buffer → data URI
-  // 2. Saved path (from result page) → read from server disk → data URI
-  // No re-upload needed; no Multer size limit hit on result page
+  // Priority:
+  // 1. Direct upload (from /poster standalone form) → in-memory buffer
+  // 2. Session key (from order creation flow) → read from MongoDB session
+  // No disk I/O, works on Vercel across function instances
   let photoDataUri = '';
   if (req.file?.buffer) {
     const mime = req.file.mimetype || 'image/jpeg';
     photoDataUri = `data:${mime};base64,${req.file.buffer.toString('base64')}`;
-  } else if (savedPhotoPath) {
-    // Resolve relative path to absolute
-    const abs = savedPhotoPath.startsWith('/')
-      ? savedPhotoPath
-      : path.join(__dirname, '..', 'public', savedPhotoPath);
-    if (fs.existsSync(abs)) {
-      const ext  = path.extname(abs).slice(1).toLowerCase();
-      const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
-      photoDataUri = `data:${mime};base64,${fs.readFileSync(abs).toString('base64')}`;
-    }
+  } else if (photoKey && req.session[photoKey]) {
+    photoDataUri = req.session[photoKey];
+    // Clean up session after reading (housekeeping)
+    delete req.session[photoKey];
+    req.session.save?.();
   }
 
   // Lookup volunteer by code
