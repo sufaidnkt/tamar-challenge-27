@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generate Participation Poster — KMCC Tamar</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/public.css">
+  <style>
+    .poster-page {
+      min-height: 100vh;
+      background: #06111c;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+    }
+    .poster-box {
+      width: 100%;
+      max-width: 520px;
+    }
+    .poster-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .poster-header .logo { font-size: 2.5rem; margin-bottom: 0.4rem; }
+    .poster-header h1 { font-size: 1.3rem; font-weight: 800; color: #4ade80; margin: 0 0 0.2rem; }
+    .poster-header p { font-size: 0.82rem; color: #64748b; margin: 0; }
+
+    .poster-card {
+      background: #0d1f2d;
+      border: 1px solid rgba(74, 222, 128, 0.2);
+      border-radius: 20px;
+      padding: 1.5rem;
+    }
+    .form-group { margin-bottom: 1rem; }
+    .form-label {
+      display: block; font-size: 0.8rem; font-weight: 600;
+      color: #64748b; margin-bottom: 0.4rem;
+    }
+    .form-label .req { color: #f87171; }
+    .form-ctrl {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      color: #e2e8f0;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+      box-sizing: border-box;
+    }
+    .form-ctrl:focus { border-color: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,0.1); }
+    .form-ctrl::placeholder { color: #334155; }
+    .form-hint { font-size: 0.72rem; color: #334155; margin-top: 0.3rem; }
+
+    /* Photo upload area */
+    .photo-drop {
+      border: 2px dashed rgba(74,222,128,0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .photo-drop:hover, .photo-drop.drag { border-color: #4ade80; background: rgba(74,222,128,0.05); }
+    .photo-drop input[type=file] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .photo-drop .drop-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .photo-drop .drop-text { font-size: 0.82rem; color: #64748b; }
+    .photo-drop .drop-hint { font-size: 0.72rem; color: #334155; margin-top: 0.25rem; }
+    .photo-preview-wrap {
+      display: none;
+      margin-top: 0.75rem;
+      text-align: center;
+    }
+    .photo-preview-wrap img {
+      width: 100px; height: 100px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #4ade80;
+    }
+
+    /* Volunteer info box */
+    .vol-info-box {
+      display: none;
+      background: rgba(74,222,128,0.07);
+      border: 1px solid rgba(74,222,128,0.2);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+    }
+    .vol-info-box .vol-name { color: #4ade80; font-weight: 700; }
+    .vol-info-box .vol-mobile { color: #94a3b8; font-size: 0.8rem; }
+
+    /* Error banner */
+    .error-banner {
+      display: none;
+      background: rgba(248,81,73,0.1);
+      border: 1px solid rgba(248,81,73,0.3);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 0.83rem;
+      color: #fca5a5;
+      margin-bottom: 1rem;
+    }
+
+    /* Generate button */
+    .gen-btn {
+      width: 100%;
+      padding: 0.95rem;
+      background: #4ade80;
+      color: #06111c;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 20px rgba(74,222,128,0.25);
+      transition: all 0.15s;
+    }
+    .gen-btn:hover { background: #22c55e; }
+    .gen-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Preview section */
+    .preview-section {
+      display: none;
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+    .preview-section img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(74,222,128,0.2);
+    }
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      padding: 0.75rem 2rem;
+      background: #4ade80;
+      color: #06111c;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-decoration: none;
+      box-shadow: 0 0 16px rgba(74,222,128,0.3);
+    }
+    .download-btn:hover { background: #22c55e; color: #06111c; }
+
+    .divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 1.2rem 0; }
+
+    /* Spinner */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid rgba(6,17,28,0.3);
+      border-top-color: #06111c;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="poster-page">
+  <div class="poster-box">
+    <div class="poster-header">
+      <div class="logo">🌴</div>
+      <h1>Participation Poster</h1>
+      <p>Generate your personalised KMCC Tamar Challenge poster</p>
+    </div>
+
+    <div class="poster-card">
+      <div class="error-banner" id="errorBanner"></div>
+
+      <!-- Customer Photo -->
+      <div class="form-group">
+        <label class="form-label">Customer Photo <span style="color:#334155;">(optional)</span></label>
+        <div class="photo-drop" id="photoDrop">
+          <input type="file" id="photoInput" accept="image/*">
+          <div class="drop-icon">📷</div>
+          <div class="drop-text">Tap to upload customer photo</div>
+          <div class="drop-hint">JPG, PNG — max 5MB · will appear as circular photo on poster</div>
+        </div>
+        <div class="photo-preview-wrap" id="photoPreviewWrap">
+          <img id="photoPreview" src="" alt="Preview">
+          <div style="font-size:0.75rem;color:#4ade80;margin-top:0.4rem;">Photo selected ✓</div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Customer Name -->
+      <div class="form-group">
+        <label class="form-label">Customer Name <span class="req">*</span></label>
+        <input type="text" id="customerName" class="form-ctrl" placeholder="Enter full name">
+      </div>
+
+      <hr class="divider">
+
+      <!-- Volunteer Info -->
+      <% if (volunteer) { %>
+      <!-- Logged-in volunteer: auto-use their info -->
+      <div class="vol-info-box" style="display:block;">
+        <div style="font-size:0.72rem;color:#64748b;margin-bottom:0.3rem;">VOLUNTEER (auto-detected)</div>
+        <div class="vol-name">📋 <%= volunteer.name %></div>
+        <div class="vol-mobile">📱 <%= volunteer.mobileNumber %></div>
+      </div>
+      <input type="hidden" id="volunteerCode" value="<%= volunteer.plainCode %>">
+      <% } else { %>
+      <!-- Public / Admin: enter volunteer code -->
+      <div class="form-group">
+        <label class="form-label">Volunteer Code <span class="req">*</span></label>
+        <input type="text" id="volunteerCode" class="form-ctrl" placeholder="6-digit volunteer code"
+          maxlength="6" inputmode="numeric" autocomplete="off">
+        <div class="form-hint">Enter the volunteer's 6-digit code — their name and number will appear on the poster.</div>
+        <div class="vol-info-box" id="volInfoBox">
+          <div class="vol-name" id="volName"></div>
+          <div class="vol-mobile" id="volMobile"></div>
+        </div>
+      </div>
+      <% } %>
+
+      <button class="gen-btn" id="genBtn">
+        <span id="genBtnText">🎨 Generate Poster</span>
+        <div class="spinner" id="genSpinner" style="display:none;"></div>
+      </button>
+    </div>
+
+    <!-- Preview & Download -->
+    <div class="preview-section" id="previewSection">
+      <div style="font-size:0.85rem;color:#4ade80;font-weight:700;margin-bottom:0.75rem;">✓ Poster ready!</div>
+      <img id="posterPreview" src="" alt="Generated Poster">
+      <br>
+      <a id="downloadLink" href="#" download class="download-btn">⬇ Download Poster</a>
+      <div style="margin-top:0.75rem;">
+        <button onclick="document.getElementById('previewSection').style.display='none';"
+          style="background:none;border:none;color:#64748b;font-size:0.82rem;cursor:pointer;">
+          ← Generate another
+        </button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:1.5rem;">
+      <a href="/" style="font-size:0.8rem;color:#334155;">← Back to campaign page</a>
+      <% if (session && session.role === 'volunteer') { %>
+        &nbsp;·&nbsp; <a href="/volunteer/dashboard" style="font-size:0.8rem;color:#334155;">My Dashboard</a>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script>
+const photoInput   = document.getElementById('photoInput');
+const photoDrop    = document.getElementById('photoDrop');
+const photoPreview = document.getElementById('photoPreview');
+const previewWrap  = document.getElementById('photoPreviewWrap');
+const genBtn       = document.getElementById('genBtn');
+const genBtnText   = document.getElementById('genBtnText');
+const genSpinner   = document.getElementById('genSpinner');
+const errorBanner  = document.getElementById('errorBanner');
+const previewSec   = document.getElementById('previewSection');
+const posterImg    = document.getElementById('posterPreview');
+const dlLink       = document.getElementById('downloadLink');
+const volCodeInput = document.getElementById('volunteerCode');
+const volInfoBox   = document.getElementById('volInfoBox');
+
+// Photo preview
+photoInput?.addEventListener('change', () => {
+  const f = photoInput.files[0];
+  if (f) {
+    photoPreview.src = URL.createObjectURL(f);
+    previewWrap.style.display = 'block';
+  }
+});
+
+// Drag styling
+photoDrop?.addEventListener('dragover', e => { e.preventDefault(); photoDrop.classList.add('drag'); });
+photoDrop?.addEventListener('dragleave', () => photoDrop.classList.remove('drag'));
+photoDrop?.addEventListener('drop', e => {
+  e.preventDefault(); photoDrop.classList.remove('drag');
+  if (e.dataTransfer.files[0]) {
+    photoInput.files = e.dataTransfer.files;
+    photoInput.dispatchEvent(new Event('change'));
+  }
+});
+
+// Volunteer code lookup (debounced)
+let volTimer;
+volCodeInput?.addEventListener('input', () => {
+  clearTimeout(volTimer);
+  const code = volCodeInput.value.trim();
+  if (code.length !== 6) { if (volInfoBox) volInfoBox.style.display = 'none'; return; }
+  volTimer = setTimeout(() => lookupVol(code), 400);
+});
+
+async function lookupVol(code) {
+  try {
+    const res = await fetch(`/poster/lookup-vol?code=${code}`);
+    const data = await res.json();
+    if (data.name && volInfoBox) {
+      document.getElementById('volName').textContent = '📋 ' + data.name;
+      document.getElementById('volMobile').textContent = '📱 ' + data.mobile;
+      volInfoBox.style.display = 'block';
+    } else if (volInfoBox) {
+      volInfoBox.style.display = 'none';
+    }
+  } catch {}
+}
+
+function showError(msg) {
+  errorBanner.textContent = '⚠ ' + msg;
+  errorBanner.style.display = 'block';
+  setTimeout(() => { errorBanner.style.display = 'none'; }, 5000);
+}
+
+// Generate
+genBtn?.addEventListener('click', async () => {
+  const name = document.getElementById('customerName').value.trim();
+  const code = volCodeInput?.value?.trim() || '';
+
+  if (!name) { showError('Please enter the customer name.'); return; }
+
+  errorBanner.style.display = 'none';
+  genBtn.disabled = true;
+  genBtnText.style.display = 'none';
+  genSpinner.style.display = 'block';
+
+  try {
+    const formData = new FormData();
+    formData.append('customerName', name);
+    if (code) formData.append('volunteerCode', code);
+    if (photoInput?.files[0]) formData.append('customerPhoto', photoInput.files[0]);
+
+    // Get CSRF token
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    const url = `/poster/generate?_csrf=<%= csrfToken %>`;
+
+    const res = await fetch(url, { method: 'POST', body: formData });
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      showError(data.error || 'Failed to generate poster. Please try again.');
+      return;
+    }
+
+    const blob = await res.blob();
+    const objUrl = URL.createObjectURL(blob);
+    posterImg.src = objUrl;
+    dlLink.href = objUrl;
+    const safeName = name.replace(/[^a-zA-Z0-9]/g, '_');
+    dlLink.download = `KMCC_Tamar_${safeName}.jpg`;
+    previewSec.style.display = 'block';
+    previewSec.scrollIntoView({ behavior: 'smooth' });
+
+  } catch (err) {
+    showError('Something went wrong. Please try again.');
+  } finally {
+    genBtn.disabled = false;
+    genBtnText.style.display = 'inline';
+    genSpinner.style.display = 'none';
+  }
+});
+</script>
+</body>
+</html>

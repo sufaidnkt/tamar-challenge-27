@@ -12,6 +12,7 @@ const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
 const volunteerRoutes = require('./routes/volunteer');
 const publicRoutes = require('./routes/public');
+const posterRoutes = require('./routes/poster');
 const Config = require('./models/Config');
 
 const app = express();
@@ -117,6 +118,7 @@ app.locals.formatDate = (d) => {
 app.use('/auth', authRoutes);
 app.use('/admin', adminRoutes);
 app.use('/volunteer', volunteerRoutes);
+app.use('/poster', posterRoutes);
 app.use('/', publicRoutes);
 
 // Root redirect
