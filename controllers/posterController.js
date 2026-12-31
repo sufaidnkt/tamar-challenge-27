@@ -36,8 +36,28 @@ exports.generate = async (req, res) => {
     return res.status(422).json({ error: errors.array()[0].msg });
   }
 
-  const { customerName, volunteerCode } = req.body;
-  const photoPath = req.file?.path;
+  const { customerName, volunteerCode, savedPhotoPath } = req.body;
+  const path = require('path');
+  const fs   = require('fs');
+
+  // 1. Direct upload (from /poster form) → in-memory buffer → data URI
+  // 2. Saved path (from result page) → read from server disk → data URI
+  // No re-upload needed; no Multer size limit hit on result page
+  let photoDataUri = '';
+  if (req.file?.buffer) {
+    const mime = req.file.mimetype || 'image/jpeg';
+    photoDataUri = `data:${mime};base64,${req.file.buffer.toString('base64')}`;
+  } else if (savedPhotoPath) {
+    // Resolve relative path to absolute
+    const abs = savedPhotoPath.startsWith('/')
+      ? savedPhotoPath
+      : path.join(__dirname, '..', 'public', savedPhotoPath);
+    if (fs.existsSync(abs)) {
+      const ext  = path.extname(abs).slice(1).toLowerCase();
+      const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
+      photoDataUri = `data:${mime};base64,${fs.readFileSync(abs).toString('base64')}`;
+    }
+  }
 
   // Lookup volunteer by code
   let volunteerName = '';
@@ -66,7 +86,7 @@ exports.generate = async (req, res) => {
 
   const imageBuffer = await generatePoster({
     customerName,
-    customerPhotoPath: photoPath,
+    customerPhotoDataUri: photoDataUri,   // data URI in memory — no path needed
     volunteerName,
     volunteerMobile,
     adminMobile: config.adminMobileNumber,

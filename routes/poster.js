@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const posterController = require('../controllers/posterController');
 const { isVolunteer } = require('../middleware/auth');
-const { uploadPhoto } = require('../middleware/upload');
+const { uploadPosterPhoto } = require('../middleware/upload');
 const { publicOrderLimiter } = require('../middleware/rateLimiter');
 const { body } = require('express-validator');
 const User = require('../models/User');
@@ -28,7 +28,7 @@ router.get('/lookup-vol', async (req, res) => {
 
 router.post('/generate',
   publicOrderLimiter,
-  uploadPhoto.single('customerPhoto'),
+  uploadPosterPhoto.single('customerPhoto'),  // memory storage — no disk write
   [body('customerName').trim().notEmpty().withMessage('Customer name is required.')],
   posterController.generate
 );

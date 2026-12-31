@@ -8,7 +8,8 @@ const fs   = require('fs');
 const TEMPLATE = path.join(__dirname, '..', 'public', 'poster-template.html');
 
 // ── helpers ───────────────────────────────────────────────────────────────────
-function toDataUri(filePath) {
+// Convert a local file to data URI (only used when a saved path is provided)
+function fileToDataUri(filePath) {
   const ext  = path.extname(filePath).slice(1).toLowerCase();
   const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
   return `data:${mime};base64,${fs.readFileSync(filePath).toString('base64')}`;
@@ -44,11 +45,11 @@ async function getBrowser() {
 }
 
 // ── main export ───────────────────────────────────────────────────────────────
-async function generatePoster({ customerName, customerPhotoPath, volunteerName, volunteerMobile, adminMobile }) {
+async function generatePoster({ customerName, customerPhotoDataUri, customerPhotoPath, volunteerName, volunteerMobile, adminMobile }) {
 
-  const photoUri = (customerPhotoPath && fs.existsSync(customerPhotoPath))
-    ? toDataUri(customerPhotoPath)
-    : '';
+  // Priority: in-memory data URI (from multer memoryStorage) → fallback to file path
+  const photoUri = customerPhotoDataUri ||
+    (customerPhotoPath && fs.existsSync(customerPhotoPath) ? fileToDataUri(customerPhotoPath) : '');
 
   const browser = await getBrowser();
   const page    = await browser.newPage();

@@ -45,4 +45,12 @@ const uploadReceipt = multer({
   limits: { fileSize: 5 * 1024 * 1024 },
 });
 
-module.exports = { uploadPhoto, uploadLogo, uploadReceipt };
+// Memory-based uploader for poster generation — no disk I/O, works on Vercel.
+// Accepts up to 15 MB (phone camera photos can be large).
+const uploadPosterPhoto = multer({
+  storage: multer.memoryStorage(),
+  fileFilter: imageFilter,
+  limits: { fileSize: 15 * 1024 * 1024 },
+});
+
+module.exports = { uploadPhoto, uploadLogo, uploadReceipt, uploadPosterPhoto };

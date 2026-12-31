@@ -150,15 +150,9 @@
     <% if (volunteerCode) { %>
     formData.append('volunteerCode', '<%= volunteerCode %>');
     <% } %>
+    // Pass photo path as text — server reads it from disk directly (no re-upload)
     <% if (customerPhotoPath) { %>
-    // Fetch existing photo and attach
-    try {
-      const photoRes = await fetch('<%= customerPhotoPath %>');
-      if (photoRes.ok) {
-        const photoBlob = await photoRes.blob();
-        formData.append('customerPhoto', photoBlob, 'photo.jpg');
-      }
-    } catch {}
+    formData.append('savedPhotoPath', '<%= customerPhotoPath %>');
     <% } %>
 
     const res = await fetch('/poster/generate?_csrf=<%= csrfToken %>', {
