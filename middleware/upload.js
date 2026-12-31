@@ -27,22 +27,23 @@ function imageFilter(req, file, cb) {
   }
 }
 
+// Phone camera photos can easily exceed 2MB — allow up to 15MB
 const uploadPhoto = multer({
   storage: makeStorage('photos'),
   fileFilter: imageFilter,
-  limits: { fileSize: 2 * 1024 * 1024 },
+  limits: { fileSize: 15 * 1024 * 1024 },
 });
 
 const uploadLogo = multer({
   storage: makeStorage('logos'),
   fileFilter: imageFilter,
-  limits: { fileSize: 2 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024 },
 });
 
 const uploadReceipt = multer({
   storage: makeStorage('receipts'),
   fileFilter: imageFilter,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 15 * 1024 * 1024 },
 });
 
 // Memory-based uploader for poster generation — no disk I/O, works on Vercel.
