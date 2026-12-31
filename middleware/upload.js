@@ -7,7 +7,11 @@ function safeName(original) {
 }
 
 function makeStorage(subfolder) {
-  const dest = path.join(__dirname, '..', 'public', 'uploads', subfolder);
+  // On Vercel the filesystem is read-only outside /tmp
+  const isVercel = process.env.VERCEL === '1';
+  const dest = isVercel
+    ? path.join('/tmp', subfolder)
+    : path.join(__dirname, '..', 'public', 'uploads', subfolder);
   fs.mkdirSync(dest, { recursive: true });
   return multer.diskStorage({
     destination: (req, file, cb) => cb(null, dest),

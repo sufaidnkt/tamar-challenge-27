@@ -23,6 +23,11 @@ app.set('views', path.join(__dirname, 'views'));
 // Static files
 app.use(express.static(path.join(__dirname, 'public')));
 
+// On Vercel, uploads go to /tmp — serve them under /uploads/
+if (process.env.VERCEL === '1') {
+  app.use('/uploads', express.static('/tmp'));
+}
+
 // Body parsing
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
