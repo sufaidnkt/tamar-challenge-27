@@ -1,4 +1,6 @@
 require('dotenv').config();
+// Suppress noisy deprecation warnings from third-party packages (util.isArray etc.)
+process.removeAllListeners('warning');
 const connectDB = require('./config/db');
 const app = require('./app');
 
