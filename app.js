@@ -1,6 +1,7 @@
 require('dotenv').config();
-const path = require('path');
-const express = require('express');
+const path        = require('path');
+const express     = require('express');
+const compression = require('compression');
 const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const methodOverride = require('method-override');
@@ -17,6 +18,9 @@ const Config = require('./models/Config');
 
 const app = express();
 
+// Gzip/Brotli compress all responses (60-80% size reduction)
+app.use(compression());
+
 // Trust Vercel/proxy X-Forwarded-For headers (required for rate limiting behind load balancer)
 app.set('trust proxy', 1);
 
@@ -25,7 +29,13 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 // Static files
-app.use(express.static(path.join(__dirname, 'public')));
+// Cache static assets for 7 days (CSS, JS, images) — reduces repeat load times
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: '7d',
+  immutable: true,
+  etag: true,
+  lastModified: true,
+}));
 
 // On Vercel, uploads go to /tmp — serve them under /uploads/
 if (process.env.VERCEL === '1') {

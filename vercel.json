@@ -3,13 +3,37 @@
   "builds": [
     {
       "src": "server.js",
-      "use": "@vercel/node"
+      "use": "@vercel/node",
+      "config": {
+        "maxLambdaSize": "50mb"
+      }
     }
   ],
   "routes": [
     {
+      "src": "/css/(.*)",
+      "headers": { "Cache-Control": "public, max-age=604800, immutable" },
+      "dest": "/css/$1"
+    },
+    {
+      "src": "/js/(.*)",
+      "headers": { "Cache-Control": "public, max-age=604800, immutable" },
+      "dest": "/js/$1"
+    },
+    {
+      "src": "/images/(.*)",
+      "headers": { "Cache-Control": "public, max-age=604800, immutable" },
+      "dest": "/images/$1"
+    },
+    {
       "src": "/(.*)",
       "dest": "server.js"
     }
-  ]
+  ],
+  "functions": {
+    "server.js": {
+      "memory": 1024,
+      "maxDuration": 60
+    }
+  }
 }

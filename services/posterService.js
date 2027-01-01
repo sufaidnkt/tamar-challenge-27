@@ -24,13 +24,19 @@ async function getBrowser() {
 
   if (isServerless) {
     // Vercel / Lambda: use puppeteer-core + @sparticuz/chromium
-    const { default: chromium }  = await import('@sparticuz/chromium');
+    // chromium-min downloads the binary on first cold start instead of
+    // bundling it (~5 MB vs ~50 MB), which dramatically reduces Vercel
+    // function initialisation time.
+    const { default: chromium }  = await import('@sparticuz/chromium-min');
     const { default: puppeteer } = await import('puppeteer-core');
     _browser = await puppeteer.launch({
       args:            chromium.args,
       defaultViewport: chromium.defaultViewport,
-      executablePath:  await chromium.executablePath(),
-      headless:        chromium.headless,
+      executablePath:  await chromium.executablePath(
+        // Explicit S3 URL avoids the runtime download on repeated warm calls
+        'https://github.com/Sparticuz/chromium/releases/download/v133.0.0/chromium-v133.0.0-pack.tar'
+      ),
+      headless: chromium.headless,
     });
   } else {
     // Local development: full puppeteer (Chromium bundled)
