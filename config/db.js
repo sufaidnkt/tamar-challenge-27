@@ -1,7 +1,5 @@
 const mongoose = require('mongoose');
 
-// Cache the connection promise so warm Vercel function instances
-// don't open a new connection on every request.
 let _connectionPromise = null;
 
 async function connectDB() {
@@ -13,14 +11,15 @@ async function connectDB() {
 
   _connectionPromise = mongoose
     .connect(process.env.MONGO_URI, {
-      serverSelectionTimeoutMS: 5000,
-      socketTimeoutMS: 30000,
+      serverSelectionTimeoutMS: 10000,
+      socketTimeoutMS: 45000,
+      bufferCommands: false,   // don't buffer — fail fast if not connected
     })
     .then((conn) => {
       console.log(`MongoDB connected: ${conn.connection.host}`);
     })
     .catch((err) => {
-      _connectionPromise = null; // allow retry on next call
+      _connectionPromise = null;
       throw err;
     });
 

@@ -14,7 +14,8 @@ const adminRoutes = require('./routes/admin');
 const volunteerRoutes = require('./routes/volunteer');
 const publicRoutes = require('./routes/public');
 const posterRoutes = require('./routes/poster');
-const Config = require('./models/Config');
+const Config    = require('./models/Config');
+const connectDB = require('./config/db');
 
 const app = express();
 
@@ -87,6 +88,12 @@ app.use((req, res, next) => {
   // Skip CSRF for PDF report routes
   if (req.path.startsWith('/admin/reports/pdf')) return next();
   return doubleCsrfProtection(req, res, next);
+});
+
+// Ensure DB is connected on every request (critical for Vercel cold starts)
+app.use(async (req, res, next) => {
+  try { await connectDB(); } catch (e) { console.error('DB connect error:', e.message); }
+  next();
 });
 
 // Global locals
