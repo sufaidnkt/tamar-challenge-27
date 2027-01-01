@@ -220,14 +220,17 @@
       const imgW = Math.round(60 + (s.weight / 100) * 90);
       const imgH = Math.round(40 + (s.weight / 100) * 40);
     %>
-    <div class="sponsor-card">
+    <a class="sponsor-card"
+       href="<%= s.website ? s.website : '#' %>"
+       <% if (s.website) { %>target="_blank" rel="noopener noreferrer"<% } %>
+       style="text-decoration:none;">
       <% if (s.logo) { %>
         <img src="<%= s.logo %>" alt="<%= s.name %>" style="width:<%=imgW%>px;height:<%=imgH%>px;">
       <% } else { %>
         <div style="font-size:2.5rem;">🏢</div>
       <% } %>
       <div class="sponsor-name"><%= s.name %></div>
-    </div>
+    </a>
     <% }) %>
   </div>
 </section>

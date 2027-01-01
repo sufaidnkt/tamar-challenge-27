@@ -242,8 +242,15 @@
       <div style="font-size:0.85rem;color:#4ade80;font-weight:700;margin-bottom:0.75rem;">✓ Poster ready!</div>
       <img id="posterPreview" src="" alt="Generated Poster">
       <br>
-      <a id="downloadLink" href="#" download class="download-btn">⬇ Download Poster</a>
-      <div style="margin-top:0.75rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-top:0.75rem;">
+        <a id="downloadLink" href="#" download class="download-btn" style="display:flex;flex-direction:column;align-items:center;gap:0.4rem;padding:1rem;border-radius:14px;background:#4ade80;color:#06111c;font-weight:700;font-size:0.85rem;text-decoration:none;">
+          <span style="font-size:1.6rem;">⬇️</span> Download
+        </a>
+        <button id="whatsappBtn" style="display:flex;flex-direction:column;align-items:center;gap:0.4rem;padding:1rem;border-radius:14px;border:none;cursor:pointer;background:#25D366;color:#fff;font-weight:700;font-size:0.85rem;">
+          <span style="font-size:1.6rem;">💬</span> WhatsApp
+        </button>
+      </div>
+      <div style="margin-top:0.75rem;text-align:center;">
         <button onclick="document.getElementById('previewSection').style.display='none';"
           style="background:none;border:none;color:#64748b;font-size:0.82rem;cursor:pointer;">
           ← Generate another
@@ -362,6 +369,31 @@ genBtn?.addEventListener('click', async () => {
     dlLink.download = `KMCC_Tamar_${safeName}.jpg`;
     previewSec.style.display = 'block';
     previewSec.scrollIntoView({ behavior: 'smooth' });
+
+    // WhatsApp share
+    const whatsappBtn = document.getElementById('whatsappBtn');
+    whatsappBtn.onclick = async () => {
+      const filename = `KMCC_Tamar_${safeName}.jpg`;
+      const file = new File([blob], filename, { type: 'image/jpeg' });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'KMCC Tamar Challenge 2027',
+            text: '🌴 KMCC Nellikuth Tamar Challenge 2027 🌴 , For order please visit https://kmcc-nkt.vercel.app/'
+          });
+          return;
+        } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      // Fallback: download then open WhatsApp
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => {
+        window.open('https://wa.me/?text=' + encodeURIComponent('ഞാനും പങ്കാളി ആയി! 🌴 KMCC Nellikuth Tamar Challenge 2027\nhttps://kmcc-nkt.vercel.app/'), '_blank');
+      }, 800);
+    };
 
   } catch (err) {
     showError('Something went wrong. Please try again.');

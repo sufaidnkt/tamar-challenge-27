@@ -220,9 +220,9 @@ exports.sponsorCreate = async (req, res) => {
     req.flash('error', errors.array()[0].msg);
     return res.redirect('/admin/sponsors/new');
   }
-  const { name, weight, isActive } = req.body;
+  const { name, weight, isActive, website } = req.body;
   const logo = req.file ? `/uploads/logos/${req.file.filename}` : undefined;
-  await Sponsor.create({ name, logo, weight: Number(weight) || 50, isActive: isActive === 'on' });
+  await Sponsor.create({ name, logo, website: website?.trim() || '', weight: Number(weight) || 50, isActive: isActive === 'on' });
   req.flash('success', 'Sponsor added.');
   res.redirect('/admin/sponsors');
 };
@@ -239,8 +239,8 @@ exports.sponsorUpdate = async (req, res) => {
     req.flash('error', errors.array()[0].msg);
     return res.redirect(`/admin/sponsors/${req.params.id}/edit`);
   }
-  const { name, weight, isActive } = req.body;
-  const update = { name, weight: Number(weight) || 50, isActive: isActive === 'on' };
+  const { name, weight, isActive, website } = req.body;
+  const update = { name, website: website?.trim() || '', weight: Number(weight) || 50, isActive: isActive === 'on' };
   if (req.file) update.logo = `/uploads/logos/${req.file.filename}`;
   await Sponsor.findByIdAndUpdate(req.params.id, update);
   req.flash('success', 'Sponsor updated.');
